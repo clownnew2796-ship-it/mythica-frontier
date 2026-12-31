@@ -18,3 +18,7 @@
 ## カード不足・条件監査
 - CARD_GAP_MASTER.md、CONDITION_MASTER.md、CARD_BACKLOG.mdをカード制作前に確認する。バックログは未承認・未実装案。
 - npm run audit:cards で実データを再集計。card-gap-baseline.jsonはR18-M1の比較原本。カード総数の増加を理由に固定数チェックを追加しない。条件未定義を無条件と断定しない。実装・実試験と設計案を区別。
+
+## 並行開発運用（2027-01-01）
+- 作業開始時に COLLABORATION.md、DEVELOPMENT_STATUS.md、TASK_QUEUE.md、HANDOFF.md、最新mainと未統合PRを確認。担当タスクIDを決め、重複開発を避ける。
+- ChatGPTは研究設計、Codexはコード実装を主担当。共有ファイルの追加内容を双方保持。未統合PRを実装済みmainと混同しない。作業後は状態・変更・テスト・申し送りを更新。既存PR #1の統合確認を優先する。

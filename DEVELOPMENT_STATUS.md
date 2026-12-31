@@ -1,0 +1,13 @@
+# 開発状況 V1.0
+確認日 2027-01-01 JST。以下は確認時点のスナップショット。開始時には最新main/PRを再確認する。
+## main
+基準コミット 11ebce07a0eb16d7d770d6a130abe5fcd6dff40b
+R18-M1、50カード、5行動・2資源、固定25手番、ソロ。設計マスター13、条件・不足台帳、50枚候補、集計スクリプトを登録済み。ゲーム本体は初期移行版のまま。セーブ/拡張パック/画像基盤はmain未実装。
+## Codex側
+PR #1 https://github.com/clownnew2796-ship-it/mythica-frontier/pull/1
+状態: open、未統合、確認時mergeable=false。head codex/local-save / 0d51cc2f2645f300cbe0a446d99afc3b768d5071。
+目的: 途中セーブ・再開、スマホ操作改善。PR本文による報告: npm test/build成功、100ゲーム2500手番平均55.49点、直接使用73、5シード7段階の復元、Chromium320/390/430px。独立再試験なし、実機・人間試遊なし。
+変更10ファイル: README.md、ROADMAP.md、build.js、index.html、package.json、save.js、template.html、test-mobile.py、test-save.js、ui.js。
+ROADMAP/package.jsonはmain側でも更新済み。両変更を保持し、main統合前に競合確認・再試験。audit:cardsとセーブ試験を両立。マージは未実施。
+## 次の担当
+Codex: DEV-001を優先。ChatGPT: RES-001（カード価値評価）を並行。公開試遊URLの動作は未確認。作業中のCodexチャット自体は直接参照できない。
