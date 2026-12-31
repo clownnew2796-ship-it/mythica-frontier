@@ -9,10 +9,10 @@
 |DEV-005|Codex|blocked|DEV-004|CARD FACTORY最小版、画像ID/素材管理と欠落時表示|
 |DEV-006|Codex|blocked|DEV-003|R18-M2裏面一本化、回帰試験。数値は仕様確定後|
 |DEV-007|Codex|blocked|DEV-006|必要強度、条件判定と限定緩和。CONDITION_MASTER準拠|
-|RES-001|ChatGPT|ready|なし|CARD_VALUE_MASTER。能力・発動頻度・費用・得点・条件評価の基準|
+|RES-001|ChatGPT|in_progress|なし|CARD_VALUE_MASTER。A 資源・得点基準の研究初版を登録済み。次はB 即時・生産・誘発能力。C〜J未着手|
 |RES-002|ChatGPT|ready|RES-001の成果参照|カード制作手順/監査、バックログ50枚を企画から仕様候補へ|
 |RES-003|ChatGPT|ready|なし|画風見本の企画、画像制作仕様と台帳。大量生成は画風確認後|
 |RES-004|ChatGPT|ready|なし|属性・種族・職業・戦略別の条件供給監査|
 |QA-001|ChatGPT|blocked|DEV-001 PR更新|差分レビューと仕様整合性確認。独立テスト可否を明示|
 |QA-002|双方|blocked|DEV-004|規模別・戦略別検証、カード100枚正式試遊への判定|
-次に着手: Codex DEV-001、ChatGPT RES-001。DEV-002は設定権限と本人確認が得られれば並行可。状態は毎回更新。
+次に着手: Codex DEV-001、ChatGPT RES-001B。DEV-002は設定権限と本人確認が得られれば並行可。状態は毎回更新。

@@ -11,3 +11,6 @@ PR #1 https://github.com/clownnew2796-ship-it/mythica-frontier/pull/1
 ROADMAP/package.jsonはmain側でも更新済み。両変更を保持し、main統合前に競合確認・再試験。audit:cardsとセーブ試験を両立。マージは未実施。
 ## 次の担当
 Codex: DEV-001を優先。ChatGPT: RES-001（カード価値評価）を並行。公開試遊URLの動作は未確認。作業中のCodexチャット自体は直接参照できない。
+
+## 研究進捗追記 2027-01-01
+RES-001A: CARD_VALUE_MASTER.md V0.1を登録（研究初版、現行コード照合と算術例、実ゲーム比較未実施）。RES-001全体は進行中、次はB。PR #1のhead/未統合/mergeable=falseは再確認済み。
