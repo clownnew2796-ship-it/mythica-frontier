@@ -1,0 +1,19 @@
+# 開発状況 V1.0
+確認日 2027-01-01 JST。以下は確認時点のスナップショット。開始時には最新main/PRを再確認する。
+## main
+基準コミット 11ebce07a0eb16d7d770d6a130abe5fcd6dff40b
+R18-M1、50カード、5行動・2資源、固定25手番、ソロ。設計マスター13、条件・不足台帳、50枚候補、集計スクリプトを登録済み。ゲーム本体は初期移行版のまま。セーブ/拡張パック/画像基盤はmain未実装。
+## Codex側
+PR #1 https://github.com/clownnew2796-ship-it/mythica-frontier/pull/1
+状態: open、未統合、確認時mergeable=false。head codex/local-save / 0d51cc2f2645f300cbe0a446d99afc3b768d5071。
+目的: 途中セーブ・再開、スマホ操作改善。PR本文による報告: npm test/build成功、100ゲーム2500手番平均55.49点、直接使用73、5シード7段階の復元、Chromium320/390/430px。独立再試験なし、実機・人間試遊なし。
+変更10ファイル: README.md、ROADMAP.md、build.js、index.html、package.json、save.js、template.html、test-mobile.py、test-save.js、ui.js。
+ROADMAP/package.jsonはmain側でも更新済み。両変更を保持し、main統合前に競合確認・再試験。audit:cardsとセーブ試験を両立。マージは未実施。
+## 次の担当
+Codex: DEV-001を優先。ChatGPT: RES-001（カード価値評価）を並行。公開試遊URLの動作は未確認。作業中のCodexチャット自体は直接参照できない。
+
+## 研究進捗追記 2027-01-01
+RES-001A: CARD_VALUE_MASTER.md V0.1を登録（研究初版、現行コード照合と算術例、実ゲーム比較未実施）。RES-001全体は進行中、次はB。PR #1のhead/未統合/mergeable=falseは再確認済み。
+
+## 研究進捗追記（基礎評価一括反映）
+RES-001A〜D: CARD_VALUE_MASTER V0.4（静的上限・算術・仮想確率まで）。E〜Hへ進む。実ゲームの価値校正、価格変更は未実施。COLLABORATIONに一括反映と質問対応規則を追加。PR #1はopenと確認、今回統合しない。
