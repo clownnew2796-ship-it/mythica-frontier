@@ -14,3 +14,6 @@ Codex: DEV-001を優先。ChatGPT: RES-001（カード価値評価）を並行�
 
 ## 研究進捗追記 2027-01-01
 RES-001A: CARD_VALUE_MASTER.md V0.1を登録（研究初版、現行コード照合と算術例、実ゲーム比較未実施）。RES-001全体は進行中、次はB。PR #1のhead/未統合/mergeable=falseは再確認済み。
+
+## 研究進捗追記（基礎評価一括反映）
+RES-001A〜D: CARD_VALUE_MASTER V0.4（静的上限・算術・仮想確率まで）。E〜Hへ進む。実ゲームの価値校正、価格変更は未実施。COLLABORATIONに一括反映と質問対応規則を追加。PR #1はopenと確認、今回統合しない。
