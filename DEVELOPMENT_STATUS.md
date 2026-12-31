@@ -17,3 +17,6 @@ RES-001A: CARD_VALUE_MASTER.md V0.1を登録（研究初版、現行コード照
 
 ## 研究進捗追記（基礎評価一括反映）
 RES-001A〜D: CARD_VALUE_MASTER V0.4（静的上限・算術・仮想確率まで）。E〜Hへ進む。実ゲームの価値校正、価格変更は未実施。COLLABORATIONに一括反映と質問対応規則を追加。PR #1はopenと確認、今回統合しない。
+
+## DEV-001 再試験（2027-01-01、PR #1 未統合）
+上記の旧headの記録を更新。main 57c856b を取り込んだ codex/local-save の実装 5dda87e を検証。npm test、ビルド、カード監査、スマホ相当3幅が成功。詳細は HANDOFF H-004。QA-001 と本人の統合判断待ち。main の実装状態は変更なし。研究は引き続き RES-001E〜H。
