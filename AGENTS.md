@@ -14,3 +14,7 @@
 - 最初に DESIGN_MASTER.md、GAME_RULES.md、DECISION_LOG.md、ROADMAP.md を確認。担当に応じ CARD_MASTER.md 等を読む。未実装案と現行を区別。
 - 本人の追加指示：カード総数は固定しない。CARD_MASTER.md の拡張契約を必須要件とし、カードデータ・効果処理・UIを分離。ID安定、パック、スキーマ、保存則、セーブ互換性を確保。50/100/300/500件の規模別試験を追加する。新カードのための個別ID分岐は原則避ける。現行50枚の挙動を保持して段階移行する。
 - 実装完了の判定は AUDIT_MASTER.md。設計変更を DECISION_LOG.md に記録。BRAIN_REGISTRY.md は模擬視点であり独立の実地試験ではない。
+
+## カード不足・条件監査
+- CARD_GAP_MASTER.md、CONDITION_MASTER.md、CARD_BACKLOG.mdをカード制作前に確認する。バックログは未承認・未実装案。
+- npm run audit:cards で実データを再集計。card-gap-baseline.jsonはR18-M1の比較原本。カード総数の増加を理由に固定数チェックを追加しない。条件未定義を無条件と断定しない。実装・実試験と設計案を区別。
