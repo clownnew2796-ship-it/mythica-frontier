@@ -35,3 +35,14 @@ for (const patch of [{version:'old'}, {seed:-1}, {moves:[['constructor']]}, {mov
   assert.throws(() => Session.decode(JSON.stringify({...valid,...patch})));
 assert.throws(() => Session.decode('{'));
 console.log('Save round trips:', ...phases);
+
+// 0d51cc2 の save.js で作成した補充途中のセーブ
+const old=Session.decode('{"version":"V0.4.19R18-M1/1","seed":42,"moves":[["setup",2,0,["p5","p10","f5","p14"]],["act","運営",{"mode":"draw"}]]}');
+assert.equal(old.state.rngState,1168486510);
+assert.deepEqual(old.state.candidates,['p9','f7','p16']);
+assert.deepEqual(Session.decode(old.encode()).state,old.state);
+assert.throws(()=>Session.decode(JSON.stringify({...valid,version:'V0.4.19R18-M1/1'})),/混在/);
+for (const packs of [[],[...valid.packs,{packId:'additional'}],[{...valid.packs[0],contentVersion:'2'}]])
+  assert.throws(()=>Session.decode(JSON.stringify({...valid,packs})),/基本パック/);
+assert.throws(()=>Session.decode(JSON.stringify({...valid,unclaimedTech:[]})),/盤面/);
+assert.throws(()=>Session.decode(JSON.stringify({...valid,state:{...valid.state,rngState:42}})),/盤面/);

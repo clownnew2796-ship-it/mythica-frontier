@@ -49,7 +49,7 @@ function resumeGame(){
   catch {message.textContent='保存領域にアクセスできません。';return}
   if(raw===null){message.textContent='セーブがありません。';return}
   try {next=Session.decode(raw)}
-  catch {message.textContent='セーブが破損しているか、対応していない版です。';return}
+  catch(e){message.textContent='再開できません。'+(e instanceof SyntaxError||e instanceof TypeError?'セーブ形式が不正です。':e.message);return}
   if(confirm('未保存の進行を破棄し、手番 '+next.state.total+'/25 のセーブを再開しますか？'))
     openGame(next);
 }
