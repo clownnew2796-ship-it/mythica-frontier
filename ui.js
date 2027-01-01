@@ -112,7 +112,9 @@ function institute(){
 function openBoard(){
   const score=MF.score(s);
   const totals=`<p>カード ${score.base} ・ 公開 ${score.pub} ・ 目的 ${score.goal} 点</p>`;
-  showInfo('研究院',s.org===undefined?$('#side').innerHTML:totals+$('#side').innerHTML);
+  if(s.org===undefined)return showInfo('初期情報',$('#side').innerHTML);
+  const pair=`<div class="cards profiles">${profile('org',s.org,true)}${profile('chief',s.chief,true)}</div>`;
+  showInfo('研究院',totals+pair+'<p class="fieldNote">'+esc(researchTip())+'</p>'+$('#side').innerHTML);
 }
 function actOptions(){
   return {ids:selected,region,n:quantity,mode,pref,publish,
@@ -185,7 +187,9 @@ function rememberAction(old,a){
   const before=MF.tags(old);
   const tags=Object.entries(MF.tags(s)).filter(([k,n])=>n>(before[k]||0)).map(([k,n])=>k+' '+n);
   const unlocked=Object.keys(MF.cards).filter(id=>MF.canTech(s,id)&&!MF.canTech(old,id));
-  const lines=[...added.map(id=>MF.cards[id].name),delta(old,s),
+  const fired=old.round===s.round?['org','chief'].filter(k=>!old.flags[k]&&s.flags[k])
+    .map(k=>(k==='org'?MF.orgs[s.org]:MF.chiefs[s.chief]).name+' ・ 固有能力使用'):[];
+  const lines=[...fired,...added.map(id=>MF.cards[id].name),delta(old,s),
     tags.length?'タグ増加　'+tags.join(' ・ '):'',
     ...unlocked.map(id=>'技術条件達成　'+MF.cards[id].name),
     ...s.log.slice(old.log.length)].filter(Boolean);
@@ -194,6 +198,52 @@ function rememberAction(old,a){
 function lastResult(){
   showInfo('直前の行動',outcome.lines.map(x=>'<p>'+esc(x)+'</p>').join(''));
 }
+// Presentation only. Keys follow the original save indexes in INITIAL_CHOICE_MASTER.
+const schools=[
+  ['学際研究','手札を見て方針を変える','補充で選べる候補が増えます。取れる枚数は同じです。','#ffd58e','M3 5q5-2 9 1 4-3 9-1v14q-5-2-9 1-4-3-9-1zM12 6v14'],
+  ['工房都市','施設を早く建てる','最初の建設は値引きが活きる価格の施設から。','#ffab78','M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10'],
+  ['生態調査','探査から知識を蓄える','植物や幻獣を探すなら、まず森へ。','#a8e499','M4 19Q0 5 20 3q1 19-16 16zm-2 3L15 9m-6 6v-5'],
+  ['海上交易','運営で手札を回す','手札が多い時は、運営で引く前に人物や施設を使いましょう。','#81dafa','M2 16h20l-4 5H6zM12 2v14M12 3l8 10h-8M9 6l-6 7h6z']
+];
+const leads=[
+  ['植物の記録者','「この葉脈、昨日はなかったわ。」','森や山で植物を探し、研究で解明。','#a8e499','M12 12Q1 11 7 5q5-4 5 7 0-11 6-7 6 6-6 7 11 0 7 6-7 5-7-6 0 11-6 6-5-6 6-6z','植物'],
+  ['技術の設計者','「理屈は通った。次は動かすぞ。」','解明した成果の属性と、人物・施設のタグを合わせて技術へ。','#f2bb80','M2 12h20M12 2v20M4 4l16 16M4 20L20 4M18 12a6 6 0 1 1-12 0 6 6 0 1 1 12 0'],
+  ['先遣隊の案内役','「地図の空白から行こう！」','地域を問わず、毎期の初探査が狙い目です。','#85dbe5','M2 20L10 5l4 8 3-5 5 12zM10 5V1l6 2-6 2'],
+  ['星の解読者','「あの光は、誰かの手紙かも。」','遺跡で星を探し、研究で解明。','#d3bafa','M12 1l3 8 8 3-8 3-3 8-3-8-8-3 8-3z','星']
+];
+function profile(kind,i,active=false){
+  const isOrg=kind==='org';
+  const data=(isOrg?MF.orgs:MF.chiefs)[i];
+  const spec=(isOrg?schools:leads)[i];
+  if(!spec)return '<strong>'+esc(data.name)+'</strong><small>'+esc(data.desc)+'</small>';
+  const [title,line,tip,color,path,tag]=spec;
+  const finds=tag?Object.values(MF.cards).filter(c=>c.type==='discovery'&&c.tags.includes(tag)):[];
+  const state=isOrg&&i===0?'定期補充時':s.flags[kind]?'今期使用済み':'今期未使用';
+  const resources=isOrg?`開始　資金${data.g}・知識${data.k}<br>生産　資金＋${data.pg}・知識＋${data.pk}`:'';
+  return `<span class="persona" style="--tint:${color}">
+    <span class="badge"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="${path}"/></svg>${title}</span>
+    <strong>${esc(data.name)}</strong>
+    <span class="voice">${active?state:line}</span>
+    <span>${esc(data.desc)}</span>
+    ${resources?'<small>'+resources+'</small>':''}
+    ${tag?'<small>対象 '+finds.length+'枚 ・ '+[...new Set(finds.map(c=>esc(c.region)))].join('／')+'</small>':''}
+  </span>`;
+}
+function researchTip(){
+  const lead=leads[s.chief];
+  if(!lead)return '';
+  const tag=lead[5];
+  if(!tag)return lead[2];
+  const match=id=>MF.cards[id].tags.includes(tag);
+  if(s.findings.some(match))return tag+'の発見物を所持中。研究で解明できます。';
+  if(![...Object.values(s.regions).flat()].some(match))return tag+'の発見物はもう地域に残っていません。';
+  return lead[2];
+}
+function selectionHint(){
+  const tip=setupStep===0?schools[org]?.[2]:leads[chief]?.[2];
+  return tip?'<p class="fieldNote">'+esc(tip)+'</p>':'';
+}
+
 function stepSetup(main,submit){
   const titles=['学術機関を選ぶ','主任研究官を選ぶ','初期手札を4枚選ぶ'];
   main.querySelector('h2').textContent=(setupStep+1)+'/3　'+titles[setupStep];
@@ -206,6 +256,7 @@ function stepSetup(main,submit){
     main.prepend(back);
   }
   if(setupStep<2){
+    submit.insertAdjacentHTML('beforebegin',selectionHint());
     submit.textContent='次へ　'+titles[setupStep+1];
     submit.onclick=()=>{setupStep++;render()};
   }else submit.disabled=selected.length!==4;
@@ -327,7 +378,7 @@ pageBar($('#info article'));
 function render(){
 const scroll=$('.work')?.scrollTop||0;
 const view=[setupStep,layout,s.phase,s.total,action,mode,publish].join('/');
-const sc=MF.score(s);$('#status').innerHTML=`<div class="stat"><span>ラウンド</span><b>${s.round}/5</b></div><div class="stat"><span>手番</span><b>${s.total}/25</b></div><div class="stat"><span>資金</span><b>${s.g} <small>+${s.pg}/期</small></b></div><div class="stat"><span>知識</span><b>${s.k} <small>+${s.pk}/期</small></b></div><div class="stat"><span>功績</span><b>${sc.total}</b></div>`;let h='';if(s.phase==='setup'){h=`<h2>学術機関を創設</h2><p>学術機関と主任研究官をそれぞれ選び、候補8枚から手札4枚を選択します。</p><h3>学術機関</h3><div class="cards">${s.orgOptions.map(i=>{let o=MF.orgs[i];return `<button class="item ${org===i?'selected':''}" onclick="org=${i};render()"><strong>${o.name}</strong><small>資金${o.g} / 知識${o.k} / 生産${o.pg}・${o.pk}</small><small>${o.desc}</small></button>`}).join('')}</div><h3>主任研究官</h3><div class="cards">${s.chiefOptions.map(i=>`<button class="item ${chief===i?'selected':''}" onclick="chief=${i};render()"><strong>${MF.chiefs[i].name}</strong><small>${MF.chiefs[i].desc}</small></button>`).join('')}</div><h3>初期手札 ${selected.length}/4</h3>${cards(s.candidates)}<button class="primary" onclick="commitMove('setup',org,chief,selected)">研究院を開設する</button>`}else if(['refill','opdraw'].includes(s.phase)){h=`<h2>${s.phase==='refill'?'ラウンド補充':'運営による補充'}</h2><p>${s.pendingKeep}枚を選択（${selected.length}枚選択中）</p>${cards(s.candidates)}<button class="primary" onclick="commitMove('resolve',selected)">獲得する</button>`}else if(s.phase==='trim'){h=`<h2>手札整理</h2><p>${s.hand.length-8}枚を捨ててください。</p>${cards(s.hand)}<button class="primary" onclick="commitMove('trim',selected)">整理する</button>`}else if(s.phase==='goal'){h=`<h2>個人目的を確定</h2><div class="cards">${s.goalOptions.map(i=>`<button class="item" onclick="commitMove('goal',${i})"><strong>${MF.goals[i].name}</strong><small>${MF.goals[i].desc}</small></button>`).join('')}</div>`}else if(s.phase==='end'){h=`<h2>研究期間終了</h2><p class="result">${sc.total} 功績点</p><p>カード得点（終了時能力含む） ${sc.base} ／ 公開・重大研究 ${sc.pub} ／ 個人目的 ${sc.goal}</p><p>展開 ${s.owned.length}枚（人物 ${s.owned.filter(id=>MF.cards[id].type==='person').length}・施設 ${s.owned.filter(id=>MF.cards[id].type==='facility').length}・研究 ${s.owned.filter(id=>MF.cards[id].type==='discovery').length}・技術 ${s.owned.filter(id=>MF.cards[id].type==='tech').length}）</p><button class="primary" onclick="reset()">もう一度</button>`}else{h=phone.matches&&action?'':actionMenu();if(action){let cap=MF.capacity(s,action);h+=`<h3>${action}（${action==="運営"?"方法を選択":"最大"+cap+"件"}）</h3>${MF.specialization(s,action)?`<p class="power">Ⅱ ${esc(MF.specialization(s,action).name)}：${esc(MF.specialization(s,action).desc)}</p>`:''}`;if(action==='招聘'||action==='整備'){let type=action==='招聘'?'person':'facility';h+=`<h4>手札</h4>${cards(s.hand.filter(id=>MF.cards[id].type===type))}<h4>公開市場（${MF.specialization(s,action)?'直接使用2枚まで':'強化後に直接使用可能'}）</h4>${cards(s.market[type],!!MF.specialization(s,action))}`}if(action==='探査'){h+=`<div class="choices">${MF.regions.map(r=>`<button class="${region===r?'selected':''}" onclick="region='${r}';render()">${r} 残${s.regions[r].length}</button>`).join('')}</div><label>発見数 <select onchange="quantity=Number(this.value);render()">${Array.from({length:cap},(_,i)=>`<option ${quantity===i+1?'selected':''}>${i+1}</option>`).join('')}</select></label><p>1件につき知識＋1。未研究の発見物は最大5件。</p>`}if(action==='研究'){h+=`<div class="choices"><button class="${!publish?'selected':''}" onclick="publish=false;selected=[];clearChoices();render()">解明・技術</button><button class="${publish?'selected':''}" onclick="publish=true;selected=[];clearChoices();render()">研究公開</button></div>`;if(publish){h+=cards(publishable());h+='<p>公開1件につき2点。地域の2件目で重大研究完成（追加2点）。研究済みカードは保持。</p>'}else{h+=`<h4>発見物</h4>${cards(s.findings)}<h4>解放済み技術</h4>${cards(Object.keys(MF.cards).filter(id=>MF.canTech(s,id,true)))}`}}if(action==='運営'){h+=`<div class="choices"><button class="${mode==='money'?'selected':''}" onclick="mode='money';selected=[];render()">資金＋${MF.operationTerms(s,'money').money}</button><button class="${mode==='draw'?'selected':''}" onclick="mode='draw';selected=[];render()">${MF.operationTerms(s,'draw').candidates}枚から${MF.operationTerms(s,'draw').keep}枚選択 ＋2 G</button><button class="${mode==='exchange'?'selected':''}" onclick="mode='exchange';selected=[];render()">手札交換</button><button class="${mode==='recover'?'selected':''}" onclick="mode='recover';selected=[];render()">捨て札回収</button><button class="${mode==='market'?'selected':''}" onclick="mode='market';selected=[];render()">市場獲得 −1 G</button></div>`;if(mode==='market'){h+=`<p>強度${MF.specialization(s,'運営')?1:3}以上。市場から1枚を選択。</p>${cards(s.marketOrder)}`}if(mode==='exchange'){h+=`<p>手札1枚を捨て、${MF.operationTerms(s,'exchange').candidates}枚から${MF.operationTerms(s,'exchange').keep}枚を選択。＋2 G。</p><label>交換する手札 <select onchange="exchange=this.value;render()"><option value="">選択してください</option>${optionList(s.hand,exchange)}</select></label>`}if(mode==='recover'){h+=`<p>人物・施設の捨て札から1枚を選び回収。＋2 G。</p><label>回収対象 <select onchange="recover=this.value;render()"><option value="">選択してください</option>${optionList([...s.discard.person,...s.discard.facility],recover)}</select></label>`}}h+=transferUI();h+=powerUI();h+=`<button class="primary" onclick="commitMove('act',action,actOptions())">${action}を実行</button>`}}
+const sc=MF.score(s);$('#status').innerHTML=`<div class="stat"><span>ラウンド</span><b>${s.round}/5</b></div><div class="stat"><span>手番</span><b>${s.total}/25</b></div><div class="stat"><span>資金</span><b>${s.g} <small>+${s.pg}/期</small></b></div><div class="stat"><span>知識</span><b>${s.k} <small>+${s.pk}/期</small></b></div><div class="stat"><span>功績</span><b>${sc.total}</b></div>`;let h='';if(s.phase==='setup'){h=`<h2>学術機関を創設</h2><p>学術機関と主任研究官をそれぞれ選び、候補8枚から手札4枚を選択します。</p><h3>学術機関</h3><div class="cards profiles">${s.orgOptions.map(i=>`<button class="item ${org===i?'selected':''}" aria-pressed="${org===i}" onclick="org=${i};render()">${profile('org',i)}</button>`).join('')}</div><h3>主任研究官</h3><div class="cards profiles">${s.chiefOptions.map(i=>`<button class="item ${chief===i?'selected':''}" aria-pressed="${chief===i}" onclick="chief=${i};render()">${profile('chief',i)}</button>`).join('')}</div><h3>初期手札 ${selected.length}/4</h3>${cards(s.candidates)}<button class="primary" onclick="commitMove('setup',org,chief,selected)">研究院を開設する</button>`}else if(['refill','opdraw'].includes(s.phase)){h=`<h2>${s.phase==='refill'?'ラウンド補充':'運営による補充'}</h2><p>${s.pendingKeep}枚を選択（${selected.length}枚選択中）</p>${cards(s.candidates)}<button class="primary" onclick="commitMove('resolve',selected)">獲得する</button>`}else if(s.phase==='trim'){h=`<h2>手札整理</h2><p>${s.hand.length-8}枚を捨ててください。</p>${cards(s.hand)}<button class="primary" onclick="commitMove('trim',selected)">整理する</button>`}else if(s.phase==='goal'){h=`<h2>個人目的を確定</h2><div class="cards">${s.goalOptions.map(i=>`<button class="item" onclick="commitMove('goal',${i})"><strong>${MF.goals[i].name}</strong><small>${MF.goals[i].desc}</small></button>`).join('')}</div>`}else if(s.phase==='end'){h=`<h2>研究期間終了</h2><p class="result">${sc.total} 功績点</p><p>カード得点（終了時能力含む） ${sc.base} ／ 公開・重大研究 ${sc.pub} ／ 個人目的 ${sc.goal}</p><p>展開 ${s.owned.length}枚（人物 ${s.owned.filter(id=>MF.cards[id].type==='person').length}・施設 ${s.owned.filter(id=>MF.cards[id].type==='facility').length}・研究 ${s.owned.filter(id=>MF.cards[id].type==='discovery').length}・技術 ${s.owned.filter(id=>MF.cards[id].type==='tech').length}）</p><button class="primary" onclick="reset()">もう一度</button>`}else{h=phone.matches&&action?'':actionMenu();if(action){let cap=MF.capacity(s,action);h+=`<h3>${action}（${action==="運営"?"方法を選択":"最大"+cap+"件"}）</h3>${MF.specialization(s,action)?`<p class="power">Ⅱ ${esc(MF.specialization(s,action).name)}：${esc(MF.specialization(s,action).desc)}</p>`:''}`;if(action==='招聘'||action==='整備'){let type=action==='招聘'?'person':'facility';h+=`<h4>手札</h4>${cards(s.hand.filter(id=>MF.cards[id].type===type))}<h4>公開市場（${MF.specialization(s,action)?'直接使用2枚まで':'強化後に直接使用可能'}）</h4>${cards(s.market[type],!!MF.specialization(s,action))}`}if(action==='探査'){h+=`<div class="choices">${MF.regions.map(r=>`<button class="${region===r?'selected':''}" onclick="region='${r}';render()">${r} 残${s.regions[r].length}</button>`).join('')}</div><label>発見数 <select onchange="quantity=Number(this.value);render()">${Array.from({length:cap},(_,i)=>`<option ${quantity===i+1?'selected':''}>${i+1}</option>`).join('')}</select></label><p>1件につき知識＋1。未研究の発見物は最大5件。</p>`}if(action==='研究'){h+=`<div class="choices"><button class="${!publish?'selected':''}" onclick="publish=false;selected=[];clearChoices();render()">解明・技術</button><button class="${publish?'selected':''}" onclick="publish=true;selected=[];clearChoices();render()">研究公開</button></div>`;if(publish){h+=cards(publishable());h+='<p>公開1件につき2点。地域の2件目で重大研究完成（追加2点）。研究済みカードは保持。</p>'}else{h+=`<h4>発見物</h4>${cards(s.findings)}<h4>解放済み技術</h4>${cards(Object.keys(MF.cards).filter(id=>MF.canTech(s,id,true)))}`}}if(action==='運営'){h+=`<div class="choices"><button class="${mode==='money'?'selected':''}" onclick="mode='money';selected=[];render()">資金＋${MF.operationTerms(s,'money').money}</button><button class="${mode==='draw'?'selected':''}" onclick="mode='draw';selected=[];render()">${MF.operationTerms(s,'draw').candidates}枚から${MF.operationTerms(s,'draw').keep}枚選択 ＋2 G</button><button class="${mode==='exchange'?'selected':''}" onclick="mode='exchange';selected=[];render()">手札交換</button><button class="${mode==='recover'?'selected':''}" onclick="mode='recover';selected=[];render()">捨て札回収</button><button class="${mode==='market'?'selected':''}" onclick="mode='market';selected=[];render()">市場獲得 −1 G</button></div>`;if(mode==='market'){h+=`<p>強度${MF.specialization(s,'運営')?1:3}以上。市場から1枚を選択。</p>${cards(s.marketOrder)}`}if(mode==='exchange'){h+=`<p>手札1枚を捨て、${MF.operationTerms(s,'exchange').candidates}枚から${MF.operationTerms(s,'exchange').keep}枚を選択。＋2 G。</p><label>交換する手札 <select onchange="exchange=this.value;render()"><option value="">選択してください</option>${optionList(s.hand,exchange)}</select></label>`}if(mode==='recover'){h+=`<p>人物・施設の捨て札から1枚を選び回収。＋2 G。</p><label>回収対象 <select onchange="recover=this.value;render()"><option value="">選択してください</option>${optionList([...s.discard.person,...s.discard.facility],recover)}</select></label>`}}h+=transferUI();h+=powerUI();h+=`<button class="primary" onclick="commitMove('act',action,actOptions())">${action}を実行</button>`}}
 $('#main').innerHTML=h+(error?`<p class="error" role="alert">${esc(error)}</p>`:'');$('#side').innerHTML=s.org===undefined?'<h3>初期配置</h3><p>'+s.order.map((a,i)=>`${i+1} ${a}`).join(' / ')+'</p><h3>個人目的候補</h3>'+s.goalOptions.map(i=>`<p>${MF.goals[i].name}：${MF.goals[i].desc}</p>`).join(''):`<h3>${MF.orgs[s.org].name} × ${MF.chiefs[s.chief].name}</h3><p class="muted">${MF.orgs[s.org].desc} / ${MF.chiefs[s.chief].desc}</p><h3>重大研究</h3>${MF.regions.map(r=>`<p>${r}：${s.projects[r]}/2 ${s.projects[r]===2?'完成':''}</p>`).join('')}<h3>個人目的</h3><p>${s.goal===null?s.goalOptions.map(i=>MF.goals[i].name).join(' ／ '):MF.goals[s.goal].name}</p><details open><summary>共通市場 ${s.marketOrder.length}/6</summary>${cards(s.marketOrder,false)}</details><h3>所持タグ</h3><div class="tags">${Object.entries(MF.tags(s)).map(([k,v])=>`<span>${esc(k)} ${v}</span>`).join('')||'なし'}</div><details><summary>手札 ${s.hand.length}枚</summary>${cards(s.hand,false)}</details><details><summary>未研究 ${s.findings.length}件</summary>${cards(s.findings,false)}</details><details><summary>転用済み研究資料 ${s.archived.length}件</summary>${cards(s.archived,false)}</details><details><summary>捨て札 ${s.discard.person.length+s.discard.facility.length}枚</summary>${cards([...s.discard.person,...s.discard.facility],false)}</details><details><summary>展開済み ${s.owned.length}枚</summary>${cards(s.owned,false)}</details><details><summary>行動履歴</summary><div class="log">${s.log.slice().reverse().map(x=>`<div>${esc(x)}</div>`).join('')}</div></details>`;
 arrangePhone();
 if($('.work') && view===render.view) {

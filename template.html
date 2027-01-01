@@ -116,4 +116,19 @@ header button{float:none}nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
  }
  .estimate{line-height:1.35}
 }
+.profiles .item{padding:8px;position:relative}
+.profiles button[aria-pressed=true]::after{content:'✓';position:absolute;right:5px;top:5px;color:#ffdc84;font-weight:bold}
+.persona{display:grid;width:100%;gap:6px;align-content:start;font-size:13px;line-height:1.42}
+.persona .badge{display:flex;gap:5px;align-items:center;color:var(--tint);font-size:12px}
+.persona svg{width:22px;height:22px;stroke:currentColor;stroke-width:1.5;fill:none;stroke-linejoin:round}
+.persona strong,.profiles .item strong{font-size:16px}
+.persona small{color:#c7dadb}
+.voice{color:var(--tint);border-bottom:1px solid #537078;padding-bottom:6px}
+.fieldNote{background:#203943;border-left:3px solid #e5b978;padding:8px;line-height:1.5}
+@media(max-width:350px){
+ .profiles .item{padding:5px}
+ .persona .badge{font-size:11px}
+ .persona svg{width:17px}
+ .persona strong,.profiles .item strong{font-size:14px}
+}
 </style></head><body><header><h1>MYTHICA FRONTIER</h1><p>異世界開拓図鑑　V0.4.19R18-M1 / ソロ試作</p><nav><button onclick="saveGame()">途中セーブ</button><button onclick="resumeGame()">再開</button><button onclick="reset()">新規ゲーム</button><button id="board" onclick="openBoard()">研究院</button><button id="hand" onclick="inspectArea('手札')">手札</button><button id="market" onclick="inspectArea('市場')">市場</button><button id="config" onclick="settings()">☰ 設定</button></nav><p id="saveMessage" role="status"></p></header><div id="status"></div><main><section id="main" class="panel"></section><aside id="side" class="panel"></aside></main><dialog id="info"><h2></h2><article></article><button onclick="$('#info').close()">閉じる</button></dialog><footer>検証用：画像・対戦・正式バランスは未実装。</footer><script>/*ENGINE*/</script><script>/*UI*/</script></body></html>
