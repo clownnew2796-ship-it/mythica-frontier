@@ -1,17 +1,22 @@
 /* MYTHICA FRONTIER V0.4.19R18-M1 — solo rules prototype. No external dependencies. */
 const MF=(()=>{
-const P=[['p1','薬草師 リーネ',2,0,['木','エルフ','医療者'],'discover','植物', 'k',1],['p2','魔導技師 アイゼル',3,1,['金','ドワーフ','技師'],'build','金','g',1],['p3','測量士 ミレーヌ',2,0,['風','獣人','探査者'],'discover','*','g',1],['p4','考古学者 エルナ',3,1,['土','人間','学者'],'research','遺物','g',2],['p5','生命錬成師 ノエリア',3,1,['木','水','魔術師'],'research','木|水','g',1],['p6','交易商 ラウラ',2,0,['金','人間','商人'],'operate','*','g',1],['p7','星詠み セレナ',5,2,['星','竜人','学者'],'research','星','g',3],['p8','風の司書',3,1,['風','光','教育者'],'research','*','draw',1],['p9','水脈調査員',2,0,['水','獣人','探査者'],'discover','水','k',1],['p10','結晶技師',4,1,['雷','金','技師'],'build','生産','k',1],['p11','精霊調律師',3,1,['木','妖精族','魔術師'],'research','木','k',1],['p12','遺物鑑定士',3,1,['闇','魔人族','商人'],'research','遺物','draw',1],['p13','研究管理官',2,0,['人間','管理者'],'recruit','*','g',1],['p14','光の記録官',3,1,['光','人間','教育者'],'publish','*','k',1],['p15','火炉職人',3,1,['火','ドワーフ','技師'],'build','火','g',2],['p16','流体工学者',3,1,['水','人造人族','学者'],'research','水','g',2]];
-const F=[['f1','工房',3,0,['金','生産'],'prodG',1],['f2','月光温室',4,1,['木','光','研究'],'prodK',1],['f3','交易所',3,1,['金','交易'],'prodG',1],['f4','観測塔',4,1,['星','研究'],'prodK',1],['f5','野外調査基地',3,0,['風','探査'],'prodK',1],['f6','精錬工房',3,1,['火','金','生産'],'prodG',1],['f7','水力研究所',3,1,['水','研究'],'prodK',1],['f8','大図書館',5,2,['光','教育'],'research','*','draw',1],['f9','遺物保管庫',2,1,['土','闇','研究'],'research','遺物','k',1],['f10','精霊銀行',4,1,['木','金','交易'],'gainG','*','k',1],['f11','水晶式動力炉',6,1,['水','雷','生産'],'prodG',2],['f12','研究者宿舎',3,1,['土','教育'],'recruit','*','draw',1],['f13','風車工房',3,0,['風','生産'],'prodG',1],['f14','薬草園',3,0,['木','研究'],'prodK',1],['f15','博物館',4,2,['土','光','教育'],'publish','*','g',2],['f16','雷晶動力塔',5,2,['雷','生産'],'build','*','g',1]];
-const D=[['d1','月涙草',1,1,['木','植物','生態'],'森'],['d2','虹羽蝶',2,2,['光','幻獣','生態'],'森'],['d3','銀脈樹',2,2,['木','植物','生態'],'森'],['d4','晶角鹿',2,2,['土','幻獣','生態'],'森'],['d5','雷晶石',2,2,['雷','鉱物','物質'],'山'],['d6','浮力鉱',2,2,['風','鉱物','物質'],'山'],['d7','火冠蘭',1,1,['火','植物','生態'],'山'],['d8','夜光琥珀',2,2,['闇','鉱物','物質'],'山'],['d9','忘却の石板',2,2,['土','遺物','文明'],'遺跡'],['d10','星辰の魔導書',3,3,['星','遺物','文明'],'遺跡'],['d11','天空の羅針盤',2,2,['空','遺物','地理'],'遺跡'],['d12','古代水路図',1,1,['水','文献','文明'],'遺跡']];
-const T=[['t1','生命循環理論',2,2,['木','水','生態'],['木','水']],['t2','精密魔導工学',2,2,['金','雷','工学'],['金','雷']],['t3','古代文字解読',2,2,['土','闇','文明'],['土','闇']],['t4','星界観測理論',3,3,['星','光','魔導'],['星','光']],['t5','流体動力学',2,2,['水','風','工学'],['水','風']],['t6','熱変換技術',2,2,['火','金','工学'],['火','金']]];
-const cards={}; for(const a of P)cards[a[0]]={id:a[0],name:a[1],cost:a[2],vp:a[3],tags:a[4],type:'person',trigger:a.slice(5)};for(const a of F)cards[a[0]]={id:a[0],name:a[1],cost:a[2],vp:a[3],tags:a[4],type:'facility',...(a[5].startsWith('prod')?{prod:[a[5],a[6]]}:{trigger:a.slice(5)})};for(const a of D)cards[a[0]]={id:a[0],name:a[1],cost:a[2],vp:a[3],tags:a[4],type:'discovery',region:a[5]};for(const a of T)cards[a[0]]={id:a[0],name:a[1],cost:a[2],vp:a[3],tags:a[4],type:'tech',req:a[5]};
-cards.p13.endBonus={type:'person',per:2,max:6};cards.f16.endBonus={type:'facility',per:2,max:6};
-const powers={t1:'各ラウンド最初の木・水属性の発見物研究費－1知識（最低1）',t2:'各ラウンド1回、整備で通常建設に加え、手札の基本価格3 G以下の施設を1枚無料建設',t3:'各ラウンド1回、技術の不足属性タグ1種類を無視（対応研究成果は必要）',t4:'各ラウンド1回、招聘で通常雇用に加え、手札の基本価格2 G以下の人物を1枚無料招聘',t5:'各ラウンド1回、人物・施設の支払額2 Gを知識1で代替',t6:'各ラウンド最初の有効な施設建設で金タグ3個につき－1 G（最大2、最低1）'};
-for(const [id,desc] of Object.entries(powers))cards[id].power=desc;
 const orgs=[{name:'総合学術院',g:10,k:2,pg:4,pk:1,desc:'ラウンド補充候補＋1'},{name:'魔導工学機構',g:12,k:1,pg:3,pk:1,desc:'各ラウンド最初の施設建設費－1 G（最低1 G）'},{name:'自然共生研究院',g:7,k:3,pg:4,pk:1,desc:'各ラウンド最初の植物・幻獣発見で知識＋1'},{name:'国際交易連盟',g:6,k:1,pg:5,pk:1,desc:'各ラウンド最初の運営で1枚引く'}];
 const chiefs=[{name:'フィリア',desc:'各ラウンド最初の植物研究で1枚引く'},{name:'アイゼル',desc:'各ラウンド最初の技術獲得で資金＋2'},{name:'ミレーヌ',desc:'各ラウンド最初の探査で知識＋1'},{name:'セレスティア',desc:'各ラウンド最初の星研究で資金＋2'}];
 const goals=[{name:'文明の設計者',type:'facility',desc:'施設2枚につき2点（最大12）'},{name:'英知の集う場所',type:'person',desc:'人物2枚につき2点（最大12）'},{name:'万象の探究者',type:'diverse',desc:'異なる研究属性1種類につき1点（最大6）'}];
 const attrs=['木','火','土','金','水','風','雷','光','闇','時','空','星','魂','混沌','虚無'];const actions=['招聘','整備','探査','研究','運営'];const regions=['森','山','遺跡'];
+const definitions = require('./cards/core.json');
+const cards = Object.create(null);
+const mainIds = [];
+const discoveryIds = Object.fromEntries(regions.map(region => [region, []]));
+for (const card of definitions) {
+  const {id, type, region} = card;
+  if (typeof id !== 'string' || !id || Object.hasOwn(cards, id))
+    throw Error('カードIDが空または重複: ' + id);
+  if (type === 'person' || type === 'facility') mainIds.push(id);
+  else if (type === 'discovery' && regions.includes(region)) discoveryIds[region].push(id);
+  else if (type !== 'tech') throw Error('カード種別または地域が不正: ' + id);
+  cards[id] = card;
+}
 // Specialization is independent of action position and never grants an extra turn.
 const upgrades={
  '招聘':[{id:'talent',name:'人材育成',desc:'通常招聘2枚以上で追加ドロー1枚。'},{id:'international',name:'国際交流',desc:'行動開始時に未所持の種族を持つ人物を通常招聘すると資金＋2（1行動1回）。'}],
@@ -37,7 +42,7 @@ function upgradeReward(x,a,opts,ids,eligible,used){let spec=specialization(x,a);
  }if(!n)return;note(x,'専門化 '+spec.name+'：'+(key==='g'?'資金':key==='k'?'知識':'ドロー')+'＋'+n);if(key==='draw'){for(let i=0;i<n;i++)if(drawOne(x,x.drawPref))emit(x,[['draw',[]]],eligible,used)}else{x[key]+=n;emit(x,[[key==='g'?'gainG':'gainK',[]]],eligible,used)}}
 function operationTerms(s,mode){let cap=capacity(s,'運営'),spec=specialization(s,'運営')?.id,keep=cap+Number(mode==='exchange')+Number(spec==='circular');return {money:s.order.indexOf('運営')+2+2*Number(spec==='economy'),keep,candidates:keep+1}}
 const shuffle=(arr,r)=>{let a=[...arr];for(let i=a.length-1;i>0;i--){let j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};const rng=seed=>()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296};
-function create(seed=Date.now()){let r=rng(seed>>>0);let s={seed:seed>>>0,phase:'setup',round:1,turn:0,total:0,g:0,k:0,pg:0,pk:0,order:['招聘',...shuffle(actions.slice(1),r)],decks:{main:shuffle([...P,...F].map(a=>a[0]),r)},discard:{person:[],facility:[]},market:{person:[],facility:[]},marketOrder:[],regions:Object.fromEntries(regions.map(x=>[x,shuffle(D.filter(a=>a[5]===x).map(a=>a[0]),r)])),owned:[],hand:[],findings:[],archived:[],published:[],projects:{森:0,山:0,遺跡:0},orgOptions:shuffle([0,1,2,3],r).slice(0,2),chiefOptions:shuffle([0,1,2,3],r).slice(0,2),goalOptions:shuffle([0,1,2],r).slice(0,2),goal:null,upgrades:{},flags:{},log:[],candidates:[],rngState:Math.floor(r()*4294967296),drawPref:'person'};s.candidates=s.decks.main.splice(0,8);fill(s);return s}
+function create(seed=Date.now()){let r=rng(seed>>>0);let s={seed:seed>>>0,phase:'setup',round:1,turn:0,total:0,g:0,k:0,pg:0,pk:0,order:['招聘',...shuffle(actions.slice(1),r)],decks:{main:shuffle(mainIds,r)},discard:{person:[],facility:[]},market:{person:[],facility:[]},marketOrder:[],regions:Object.fromEntries(regions.map(x=>[x,shuffle(discoveryIds[x],r)])),owned:[],hand:[],findings:[],archived:[],published:[],projects:{森:0,山:0,遺跡:0},orgOptions:shuffle([0,1,2,3],r).slice(0,2),chiefOptions:shuffle([0,1,2,3],r).slice(0,2),goalOptions:shuffle([0,1,2],r).slice(0,2),goal:null,upgrades:{},flags:{},log:[],candidates:[],rngState:Math.floor(r()*4294967296),drawPref:'person'};s.candidates=s.decks.main.splice(0,8);fill(s);return s}
 function random(s){s.rngState=(Math.imul(1664525,s.rngState)+1013904223)>>>0;return s.rngState/4294967296}
 function pull(s){if(!s.decks.main.length&&(s.discard.person.length+s.discard.facility.length)){s.decks.main=shuffle([...s.discard.person,...s.discard.facility],()=>random(s));s.discard={person:[],facility:[]}}return s.decks.main.shift()}
 function fill(s){while(s.marketOrder.length<6){let id=pull(s);if(!id)break;s.marketOrder.push(id);s.market[cards[id].type].push(id)}}
