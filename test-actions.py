@@ -24,6 +24,8 @@ with sync_playwright() as pw:
             assert p.evaluate('!scrollY && !scrollX && document.documentElement.scrollWidth<=innerWidth')
             assert not errors, errors
 
+        tap('.primary')
+        tap('.primary')
         if p.locator('#main .pages').is_visible():
             tap('#main .pages button:last-child')
         tap('.tile .infoLink')
@@ -31,7 +33,7 @@ with sync_playwright() as pw:
         for i in range(1,5):
             tap(f'.tile:nth-child({i}) button')
         tap('.primary')
-        assert p.locator('.actions button small').count()==5
+        assert p.locator('.actions button span small').count()==5
         tap('#board')
         tap('#info > button')
         for action in ['招聘','整備','研究','運営','探査']:
