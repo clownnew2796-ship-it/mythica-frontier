@@ -1,4 +1,12 @@
 from playwright.sync_api import sync_playwright
+import argparse
+from pathlib import Path
+
+parser = argparse.ArgumentParser()
+parser.add_argument('--pages', action='store_true', help='公開版と index.html を照合して実際のURLで試験')
+live = parser.parse_args().pages
+url = 'https://clownnew2796-ship-it.github.io/mythica-frontier/' if live else 'http://localhost:8081/'
+
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path='/usr/bin/chromium')
  for w in [320,390,430]:
@@ -6,8 +14,12 @@ with sync_playwright() as pw:
   errors=[]
   p.on('pageerror',lambda e:errors.append(str(e)))
   p.on('dialog',lambda d:d.accept())
-  p.route('http://localhost:8081/',lambda r:r.fulfill(path='index.html',content_type='text/html; charset=utf-8'))
-  p.goto('http://localhost:8081/')
+  if not live:
+   p.route(url,lambda r:r.fulfill(path='index.html',content_type='text/html; charset=utf-8'))
+  response=p.goto(url,timeout=15000)
+  assert response and response.ok and p.url==url, p.url
+  if live:
+   assert response.body()==Path('index.html').read_bytes(), '公開版と index.html が一致しません'
   def check():
    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),w
   def tap(t):
