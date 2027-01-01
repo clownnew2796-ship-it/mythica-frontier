@@ -3,6 +3,8 @@
 ## main
 基準コミット 11ebce07a0eb16d7d770d6a130abe5fcd6dff40b
 R18-M1、50カード、5行動・2資源、固定25手番、ソロ。設計マスター13、条件・不足台帳、50枚候補、集計スクリプトを登録済み。ゲーム本体は初期移行版のまま。セーブ/拡張パック/画像基盤はmain未実装。
+## DEV-002 公開版確認（レビュー対象）
+8c1f1fb の配信HTMLとビルド結果が一致。3幅の公開URL試験に成功。詳細は HANDOFF の DEV-002 を参照。
 ## Codex側
 PR #1 https://github.com/clownnew2796-ship-it/mythica-frontier/pull/1
 状態: open、未統合、確認時mergeable=false。head codex/local-save / 0d51cc2f2645f300cbe0a446d99afc3b768d5071。
