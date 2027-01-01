@@ -11,9 +11,14 @@ with sync_playwright() as pw:
   def check():
    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),w
   def tap(t):
-   p.get_by_text(t,exact=True).first.tap(timeout=2500)
+   if t in ['途中セーブ','再開']:
+    p.locator('#config').tap()
+    p.locator('#info').get_by_text(t,exact=True).tap(timeout=2500)
+   else:
+    p.get_by_text(t,exact=True).first.tap(timeout=2500)
    check()
   check()
+  for _ in range(2):p.locator(".primary").tap()
   for i in range(4):p.locator('#main .cards').last.locator('button').nth(i).tap()
   tap('研究院を開設する')
   before=p.evaluate('s')
