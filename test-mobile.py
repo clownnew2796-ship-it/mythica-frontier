@@ -34,9 +34,55 @@ with sync_playwright() as pw:
   for i in range(state['pendingKeep']):p.locator('#main .cards button').nth(i).tap()
   tap('獲得する')
   assert p.evaluate('s.phase')=='play'
+  # 前回の保存（補充中）と現在（獲得後）の双方を比較する。
+  saved=p.evaluate('localStorage.getItem(Session.key)')
+  assert p.evaluate('game.encode()')!=saved
+  p.locator('.actions button').filter(has_text='運営').tap()
+  tap('市場獲得 −1 G')
+  p.locator('#main .cards button').last.tap()
+  def current():
+   return p.evaluate('[s, game.encode(), action, mode, selected, document.querySelector("#main").innerHTML]')
+  playing=current()
+  for method,reason in [('setItem','QuotaExceededError'),('getItem','SecurityError')]:
+   p.evaluate('''([method,reason])=>{
+     window.originalMethod=Storage.prototype[method];
+     window.failedCalls=0;
+     Storage.prototype[method]=function(){
+       window.failedCalls++;
+       throw new DOMException('test',reason);
+     };
+   }''',[method,reason])
+   try:
+    tap('途中セーブ')
+    assert p.evaluate('window.failedCalls')==1
+    assert '保存できません' in p.locator('#saveMessage').inner_text()
+    assert current()==playing
+    if method=='getItem':
+     tap('再開')
+     assert 'アクセスできません' in p.locator('#saveMessage').inner_text()
+     assert current()==playing
+   finally:
+    p.evaluate('method=>{Storage.prototype[method]=window.originalMethod}',method)
+   assert p.evaluate('localStorage.getItem(Session.key)')==saved
+  p.reload()
+  tap('再開')
+  assert p.evaluate('s')==state
   before=p.evaluate('s')
   p.evaluate('localStorage.setItem(Session.key, "{")')
   tap('再開')
   assert '再開できません' in p.locator('#saveMessage').inner_text()
   assert p.evaluate('s')==before and not errors
-  print(w,'OK')
+  # 旧 /1 をブラウザから読み込み、再保存で /2 に移行する。
+  legacy={'version':'V0.4.19R18-M1/1','seed':42,'moves':[
+   ['setup',2,0,['p5','p10','f5','p14']],['act','運営',{'mode':'draw'}]]}
+  p.evaluate('data=>localStorage.setItem(Session.key,JSON.stringify(data))',legacy)
+  tap('再開')
+  old=p.evaluate('s')
+  assert old['candidates']==['p9','f7','p16'] and old['rngState']==1168486510
+  tap('途中セーブ')
+  assert p.evaluate('JSON.parse(localStorage.getItem(Session.key)).version')=='V0.4.19R18-M1/2'
+  p.reload()
+  tap('再開')
+  assert p.evaluate('s')==old and not errors,errors
+  print(w,'OK: touch, save, resume, quota, security, corruption, legacy migration')
+  p.close()
